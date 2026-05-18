@@ -345,6 +345,10 @@ protected:
     cpp::result<void, error_t> initQuad(int spi_host, int spi_sclk, int spi_io0, int spi_io1, int spi_io2, int spi_io3, int dma_channel);
 #endif
     void beginTransaction(int spi_host);
+    // Allow external code to share an Arduino SPIClass bus handle with LGFX
+    // so both sides acquire the same spi_t mutex during bus arbitration.
+    // spi_num is the Arduino SPI number (e.g. HSPI), not the ESP-IDF spi_host enum.
+    void setHandle(int spi_num, void* handle);
   }
 
 //----------------------------------------------------------------------------

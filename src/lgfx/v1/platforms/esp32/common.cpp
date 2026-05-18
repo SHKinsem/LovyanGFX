@@ -783,6 +783,24 @@ namespace lgfx
 #endif
     }
 
+    void setHandle(int spi_num, void* handle)
+    {
+#if defined (ARDUINO)
+      int spi_host;
+#if defined (CONFIG_IDF_TARGET_ESP32S3) || defined (CONFIG_IDF_TARGET_ESP32P4)
+      // On S3/P4: Arduino FSPI(0)->SPI2_HOST(1), HSPI(1)->SPI3_HOST(2)
+      spi_host = (spi_num == FSPI) ? (int)SPI2_HOST : (int)SPI3_HOST;
+#else
+      // On classic ESP32: Arduino HSPI(2)->SPI2_HOST(1), VSPI(3)->SPI3_HOST(2)
+      spi_host = (spi_num == HSPI) ? (int)SPI2_HOST : (int)SPI3_HOST;
+#endif
+      if (spi_host >= 0 && spi_host < spi_periph_num)
+      {
+        _spi_handle[spi_host] = static_cast<spi_t*>(handle);
+      }
+#endif
+    }
+
     void beginTransaction(int spi_host, uint32_t freq, int spi_mode)
     {
       uint32_t spi_port = (spi_host + 1);
